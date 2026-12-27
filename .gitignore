@@ -87,3 +87,6 @@ build
 build-*
 
 .vscode
+
+bochsout.txt
+*.img
