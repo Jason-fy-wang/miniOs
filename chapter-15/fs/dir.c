@@ -15,6 +15,10 @@ struct dir root_dir;
 
 // 打开根目录
 void open_root_dir(struct partition* part){
+    if (part == NULL) {
+        printk("open_root_dir: part is NULL!\n");
+        return ;
+    }
     root_dir.inode = inode_open(part, part->sb->root_inode_no);
     root_dir.dir_pos = 0;
 }

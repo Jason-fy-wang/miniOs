@@ -76,6 +76,16 @@ disk:
 	dd if=$(BUILD)/kernel.bin of=$(BOOTDISK) bs=512 seek=9 count=200 conv=notrunc
 	mv $(BOOTDISK) ../
 
+hd:
+	if [ ! -f $(BOOTDISK) ]; then \
+		bximage -func=create -hd=60M -imgmode=flat -q $(BOOTDISK); \
+		mv $(BOOTDISK) ../; \
+	fi
+
+# for ubuntu 24.04 install
+install:
+	sudo apt install bochsbios vgabios bochs bochs-x
+
 clean:
 	$(RM) -r build
 

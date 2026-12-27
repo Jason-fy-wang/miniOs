@@ -136,7 +136,9 @@ void buildin_ls(uint32_t argc, char** argv){
         arg_idx++;
     }
     if(pathname == NULL){   // 只输入了ls 或 ls -l,则以当前路径的绝对路径为参数
+        printf("[ls debug] before getcwd\n");
         if(NULL != getcwd(final_path, MAX_PATH_LENGTH)){
+            printf("[ls debug] after getcwd\n");
             pathname = final_path;
         }else {
             printf("ls: getcwd for default path failed.\n");
@@ -147,13 +149,21 @@ void buildin_ls(uint32_t argc, char** argv){
         pathname = final_path;
     }
 
+    //printf("[ls debug] before stat: %s\n", pathname);
     if(stat(pathname, &file_stat) == -1){
         printf("ls:cannot access %s: No such file or directory.\n", pathname);
         return;
     }
 
+    //printf("[ls debug] after stat\n");
     if(file_stat.st_filetype == FT_DIRECTORY){  // 目录
+        //printf("[ls debug] before opendir\n");
         struct dir* dir = opendir(pathname);
+        if(dir == NULL){
+            //printf("ls: cannot open directory %s\n", pathname);
+            return;
+        }
+        //printf("[ls debug] after opendir\n");
         struct dir_entry* dir_e = NULL;
         char sub_pathname[MAX_PATH_LENGTH] = {0};
         uint32_t pathname_len = strlen(pathname);
@@ -163,11 +173,20 @@ void buildin_ls(uint32_t argc, char** argv){
             sub_pathname[pathname_len] = '/';
             pathname_len++;
         }
+        //printf("[ls debug] before rewinddir\n");
         rewinddir(dir);
+        //printf("[ls debug] after rewinddir\n");
         if(long_info){
             char ftype;
             printf("total: %d\n", file_stat.st_size);
-            while((dir_e = readdir(dir))){
+            while(true){
+                //printf("[ls debug] before readdir\n");
+                dir_e = readdir(dir);
+                if(dir_e == NULL){
+                    //printf("[ls debug] readdir reached end\n");
+                    break;
+                }
+                //printf("[ls debug] got directory entry\n");
                 ftype = 'd';
                 if(dir_e->f_type == FT_REGULAR){
                     ftype='-';
@@ -182,12 +201,21 @@ void buildin_ls(uint32_t argc, char** argv){
                 printf("%c  %d  %d  %s\n", ftype, dir_e->i_no, file_stat.st_size, dir_e->filename);
             }
         }else {
-            while((dir_e = readdir(dir))){
+            while(true){
+                //printf("[ls debug] before readdir\n");
+                dir_e = readdir(dir);
+                if(dir_e == NULL){
+                    printf("[ls debug] readdir reached end\n");
+                    break;
+                }
+                //printf("[ls debug] got directory entry\n");
                 printf("%s ", dir_e->filename);
             }
             printf("\n");
         }
+        //printf("[ls debug] before closedir\n");
         closedir(dir);
+        //printf("[ls debug] after closedir\n");
     }else { // 文件
         if(long_info){
             printf("-   %d  %d  %s\n", file_stat.st_ino, file_stat.st_size, pathname);

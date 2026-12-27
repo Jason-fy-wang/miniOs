@@ -738,7 +738,7 @@ rollback:
 struct dir*  sys_opendir(const char* name){
     ASSERT(strlen(name) < MAX_PATH_LENGTH);
     // 如果是根目录 '/' , 直接返回root_dir
-    if(name[0] == '/' && (name[1] == 0 || name[0]=='.')){
+    if(name[0] == '/' && (name[1] == 0 || name[1] == '.')){
         return &root_dir;
     }
 
@@ -753,7 +753,7 @@ struct dir*  sys_opendir(const char* name){
     }else {
         if(search_record.file_type == FT_REGULAR){
             printk("%s is regular file.\n", name);
-        }else if(search_record.file_type = FT_DIRECTORY){
+        }else if(search_record.file_type == FT_DIRECTORY){
             ret = dir_open(cur_part, inode_no);
         }
     }
@@ -796,7 +796,7 @@ struct dir_entry* dir_read(struct dir* dir){
     uint32_t dir_entry_per_sec = SECTOR_SIZE / dir_entry_size;
 
     // 在目录大小内遍历
-    while(dir->dir_pos < dir_inode->i_size){
+    while(dir->dir_pos < dir_inode->i_size && block_idx < block_cnt){
         if(dir->dir_pos >= dir_inode->i_size){
             return NULL;
         }
@@ -956,6 +956,7 @@ char* sys_getcwd(char* buf, uint32_t size){
     if(child_inode_nr == 0){
         buf[0] = '/';
         buf[1] = 0;
+        sys_free(io_buf);
         return buf;
     }
 
@@ -1013,6 +1014,10 @@ int32_t sys_stat(const char* path, struct stat* buf){
 
     // 若直接看根目录 '/'
     if(!strcmp(path, "/") || !strcmp(path,"/.") || !strcmp(path, "/..")){
+        if(root_dir.inode == NULL) {
+            printk("sys_stat: root_dir.inode is NULL !\n");
+            return -1;
+        }
         buf->st_filetype = FT_DIRECTORY;
         buf->st_ino = 0;
         buf->st_size = root_dir.inode->i_size;

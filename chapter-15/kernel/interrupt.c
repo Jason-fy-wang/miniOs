@@ -95,7 +95,7 @@ static void general_intr_handler(uint8_t vec_nr){
         int page_fault_vaddr = 0;
         asm volatile("movl %%cr2, %0":"=r"(page_fault_vaddr));
         put_str("\n page failt addr is: ");
-        put_str("page_fault_vaddr");
+        put_int(page_fault_vaddr);
     }
     put_str("\n  exception message end\n");
     // 能进入中断处理程序表示已经处在中断情况下

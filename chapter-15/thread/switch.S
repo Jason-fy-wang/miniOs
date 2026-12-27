@@ -27,4 +27,5 @@ switch_to:
                         ; 未由中断进入, 第一次执行时会返回到 kernel_thread
 
 
+section .note.GNU-stack noalloc noexec nowrite progbits
 

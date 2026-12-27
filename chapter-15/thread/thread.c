@@ -305,7 +305,7 @@ void thread_init(void){
     list_init(&thread_all_list);
     lock_init(&pid_lock);
     // 创建第一个用户进程
-    process_execute(init, "init");
+    //process_execute(init, "init");
     make_main_thread();
     idle_thread = thread_start("idle", 10, idle,NULL);
     put_str(" thread init done\n");

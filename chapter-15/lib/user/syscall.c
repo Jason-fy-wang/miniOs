@@ -129,7 +129,8 @@ int32_t closedir(struct dir* dir){
 
 //删除目录
 int32_t rmdir(const char* pathname){
-    return (struct dir_entry*)_syscall1(SYS_READDIR, pathname);
+    //return (struct dir_entry*)_syscall1(SYS_READDIR, pathname);
+    return _syscall1(SYS_RMDIR, pathname);
 }
 
 // 读取目录

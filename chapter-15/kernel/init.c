@@ -10,6 +10,9 @@
 #include "syscall_init.h"
 #include "ide.h"
 #include "fs.h"
+#include "process.h"
+
+extern void init(void);
 
 void init_all(){
     put_str("init_all \n");
@@ -24,5 +27,7 @@ void init_all(){
     intr_enable();    // 后面的ide_init需要打开中断
     ide_init();             // 硬盘
     filesys_init();         // 文件系统
+    // create first process
+    process_execute(init, "init");
 }
 

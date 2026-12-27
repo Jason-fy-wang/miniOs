@@ -129,3 +129,5 @@ syscall_handler:
     mov [esp + 8 * 4], eax
     jmp intr_exit
 
+section .note.GNU-stack noalloc noexec nowrite progbits
+
