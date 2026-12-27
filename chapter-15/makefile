@@ -1,6 +1,7 @@
 BUILD=build
 ENTRY_POINT=0xc0001500
 BOOTDISK=hd60M.img
+DISK=hd80M.img
 FLAG=-I include/ -I lib/ -I lib/kernel/ -I shell/ -I kernel/ -I device/ -I thread/ -I ../lib/user/
 CC=gcc
 CFLAGS=-m32 -fno-stack-protector -Wall -fno-builtin -W -Wstrict-prototypes -Wmissing-prototypes -nostdinc
@@ -80,6 +81,12 @@ hd:
 	if [ ! -f $(BOOTDISK) ]; then \
 		bximage -func=create -hd=60M -imgmode=flat -q $(BOOTDISK); \
 		mv $(BOOTDISK) ../; \
+	fi
+
+hd80:
+	if [ ! -f ${DISK} ]; then   \
+		bximage -func=create -hd=80M -imgmode=flat -q ${DISK} ; \
+		 printf "n\np\n1\n\n\nw\n" | fdisk ${DISK};  \
 	fi
 
 # for ubuntu 24.04 install
